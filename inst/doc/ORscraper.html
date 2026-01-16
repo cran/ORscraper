@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Samuel González" />
+
+<meta name="date" content="2026-01-11" />
+
+<title>ORscraper</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">ORscraper</h1>
+<h4 class="author">Samuel González</h4>
+<h4 class="date">2026-01-11</h4>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(ORscraper)</span></code></pre></div>
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>ORscraper is an R package designed for the automated extraction of
+clinical data from reports generated by Oncomine Reporter software. It
+streamlines the transformation of unstructured files into structured
+databases, ensuring efficient data processing while minimizing human
+errors.</p>
+<p>Additionally, ORscraper enhances extracted data by integrating
+clinical significance insights through automated queries to the ClinVar
+API.</p>
+<p>This package is open-source and fully customizable, allowing users to
+tailor it to their specific needs.</p>
+</div>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<p>To install ORscraper from GitHub, use the following commands:</p>
+<p>library(devtools)</p>
+<p>devtools::install_github(“SamuelGonzalez0204/ORscraper”)</p>
+<p>This will install the package along with its dependencies.</p>
+</div>
+<div id="data-structure-and-input-format" class="section level2">
+<h2>Data Structure and Input Format</h2>
+</div>
+<div id="input-file-format" class="section level1">
+<h1>Input File Format</h1>
+<p>The input files must be in PDF format and follow the standard
+structure of clinical reports generated by Oncomine Reporter. ORscraper
+extracts information directly from the text without requiring OCR,
+ensuring fast and accurate data retrieval.</p>
+<p>Each clinical report follows this structure:</p>
+<pre><code>- Analysis indication and scope.
+- Sample details.
+- Relevant biomarkers.
+- Tables containing genetic variant details (if they were detected):
+    - DNA sequence variants.
+    - Copy number variations (CNV).
+    - Gene fusions.
+- Analyzed genes
+- Analytical method
+- Study limitations.</code></pre>
+</div>
+<div id="processing-multiple-files" class="section level1">
+<h1>Processing Multiple Files</h1>
+<p>ORscraper supports the analysis of multiple reports simultaneously,
+streamlining workflows for large datasets.</p>
+</div>
+<div id="recommended-file-path-structure" class="section level1">
+<h1>Recommended File Path Structure</h1>
+<p>For better organization, the following directory structure is
+recommended when specifying file paths in the code:</p>
+<p>InputFolder &lt;- “INPUT” ReportFolder &lt;- “Reports” BasePath &lt;-
+getwd() inputPath &lt;- file.path(BasePath, InputFolder,
+ReportFolder)</p>
+<p>Alternatively, users can leverage the Shiny application available in
+this repository (<a href="https://github.com/SamuelGonzalez0204/PDF-Scrapping" class="uri">https://github.com/SamuelGonzalez0204/PDF-Scrapping</a>),
+which allows file selection via a graphical interface, eliminating the
+need to manually specify file paths.</p>
+</div>
+<div id="recommended-naming-convention" class="section level1">
+<h1>Recommended Naming Convention</h1>
+<p>To improve organization, it is recommended to name documents using
+the chip number corresponding to the sequencing run.</p>
+</div>
+<div id="language-compatibility" class="section level1">
+<h1>Language Compatibility</h1>
+<p>ORscraper is designed to process reports in Spanish. However, it can
+be adapted to other languages by modifying the search patterns within
+the code.</p>
+</div>
+<div id="example-input-file" class="section level1">
+<h1>Example Input File</h1>
+<p>For testing and reference, the package includes a sample report in
+the repository folder:</p>
+<p>inst/extdata/100.1-example.pdf</p>
+<p>Users can utilize this file to better understand the expected input
+data format.</p>
+<div id="core-functions" class="section level2">
+<h2>Core functions</h2>
+<p>The ORscraper package provides various functions for extracting data
+from clinical reports:</p>
+<p>classify_biopsy(): This function analyzes biopsy identifiers and
+categorizes them into specific types based on a defined rule. 1 &lt;-
+biopsy; 2 &lt;- aspiration; 3 &lt;- cytology.</p>
+<p>extract_chip_id(): This function retrieves chip values from file
+names matching a specific pattern.</p>
+<p>extract_fusions(): This function identifies and extracts fusion
+variants from text lines based on specific patterns.</p>
+<p>extract_intermediate_values(): This function searches for a specific
+text pattern in a set of lines and extracts values that follow the
+pattern.</p>
+<p>extract_values_from_tables(): This function analyzes a subset of text
+lines, extracting information such as mutations, pathogenicity,
+frequencies, codifications and changes.</p>
+<p>extract_values_start_end(): This function appends extracted variable
+values based on start or end markers to a list.</p>
+<p>filter_pathogenic_only(): This function filters a list of
+pathogenicity classifications, retaining only those marked as
+“Pathogenic”.</p>
+<p>read_pdf_content(): This function extracts the text content from a
+PDF file and splits it into individual lines.</p>
+<p>read_pdf_files(): This function scans a specified directory and
+retrieves all files with a .pdf extension.</p>
+<p>search_ncbi_clinvar(): This function queries the NCBI ClinVar
+database for germline classifications based on gene and codification
+data.</p>
+</div>
+<div id="example-workflow" class="section level2">
+<h2>Example Workflow</h2>
+</div>
+</div>
+<div id="step-1-load-and-process-pdf-files" class="section level1">
+<h1>Step 1: Load and Process PDF Files</h1>
+<p>First, retrieve a list of all PDF files from the specified directory
+using the read_pdf_files() function.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;readxl&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;The readxl package is required for this vignette, install it with install.packages(&#39;readxl&#39;).&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>}</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>InputPath <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="at">package =</span> <span class="st">&quot;ORscraper&quot;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>files <span class="ot">&lt;-</span> ORscraper<span class="sc">::</span><span class="fu">read_pdf_files</span>(InputPath)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>genes_file <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata/Genes.xlsx&quot;</span>, <span class="at">package =</span> <span class="st">&quot;ORscraper&quot;</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>genes <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(genes_file)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>mutations <span class="ot">&lt;-</span> <span class="fu">unique</span>(genes<span class="sc">$</span>GEN)</span></code></pre></div>
+</div>
+<div id="step-2-extract-text-from-pdfs" class="section level1">
+<h1>Step 2: Extract Text from PDFs</h1>
+<p>Read the content of each PDF file and split it into lines using
+read_pdf_content().</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>lines <span class="ot">&lt;-</span> ORscraper<span class="sc">::</span><span class="fu">read_pdf_content</span>(files[<span class="dv">1</span>])  <span class="co"># Example with the first file</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">head</span>(lines)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;                                                                                                                       Servicio de Anatomía Patológica&quot;    </span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; [2] &quot;                                                                                                                        Laboratorio de Patología Molecular&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; [3] &quot;&quot;                                                                                                                                                          </span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; [4] &quot;&quot;                                                                                                                                                          </span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; [5] &quot;&quot;                                                                                                                                                          </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; [6] &quot;&quot;</span></span></code></pre></div>
+</div>
+<div id="step-3-extract-key-information-from-text" class="section level1">
+<h1>Step 3: Extract Key Information from Text</h1>
+<p>Use predefined patterns to extract diagnostic information, gender,
+tumor cell percentage, and sample quality.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>diagnostic <span class="ot">&lt;-</span> gender <span class="ot">&lt;-</span> tumor_cell_percentage <span class="ot">&lt;-</span> quality <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>diagnostic <span class="ot">&lt;-</span> <span class="fu">extract_values_start_end</span>(diagnostic, lines, <span class="st">&quot;.*Diagnóstico:</span><span class="sc">\\</span><span class="st">s&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>gender <span class="ot">&lt;-</span> <span class="fu">extract_values_start_end</span>(gender, lines, <span class="st">&quot;.*Sexo:</span><span class="sc">\\</span><span class="st">s*&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>tumor_cell_percentage <span class="ot">&lt;-</span> <span class="fu">extract_values_start_end</span>(tumor_cell_percentage, lines, <span class="st">&quot;.*% células tumorales:</span><span class="sc">\\</span><span class="st">s&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>quality <span class="ot">&lt;-</span> <span class="fu">extract_values_start_end</span>(quality, lines, <span class="st">&quot;.*CALIDAD DE LA MUESTRA /LIMITACIONES PARA SU ANÁLISIS:</span><span class="sc">\\</span><span class="st">s&quot;</span>)</span></code></pre></div>
+</div>
+<div id="step-4-extract-additional-information" class="section level1">
+<h1>Step 4: Extract Additional Information</h1>
+<p>Extract other relevant values such as patient ID, biopsy number,
+sample date, and diagnostic text.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>NHC_Data <span class="ot">&lt;-</span> NB_values <span class="ot">&lt;-</span> dates <span class="ot">&lt;-</span> textDiag <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>NHC_Data <span class="ot">&lt;-</span> <span class="fu">extract_intermediate_values</span>(NHC_Data, lines, <span class="st">&quot;NHC:&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>NB_values <span class="ot">&lt;-</span> <span class="fu">extract_intermediate_values</span>(NB_values, lines, <span class="st">&quot;biopsia:&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>dates <span class="ot">&lt;-</span> <span class="fu">extract_intermediate_values</span>(dates, lines, <span class="st">&quot;Fecha:&quot;</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>textDiag <span class="ot">&lt;-</span> <span class="fu">extract_intermediate_values</span>(textDiag, lines, <span class="st">&quot;de la muestra:&quot;</span>)</span></code></pre></div>
+</div>
+<div id="step-5-extract-genetic-mutation-data" class="section level1">
+<h1>Step 5: Extract Genetic Mutation Data</h1>
+<p>Identify genetic mutations and their characteristics from tables
+within the reports.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>TableValues <span class="ot">&lt;-</span> <span class="fu">extract_values_from_tables</span>(lines, mutations)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>mutateGenes <span class="ot">&lt;-</span> TableValues[[<span class="dv">1</span>]]</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>pathogenity <span class="ot">&lt;-</span> TableValues[[<span class="dv">2</span>]]</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>frequencies <span class="ot">&lt;-</span> TableValues[[<span class="dv">3</span>]]</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>codifications <span class="ot">&lt;-</span> TableValues[[<span class="dv">4</span>]]</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>changes <span class="ot">&lt;-</span> TableValues[[<span class="dv">5</span>]]</span></code></pre></div>
+</div>
+<div id="step-6-identify-gene-fusions" class="section level1">
+<h1>Step 6: Identify Gene Fusions</h1>
+<p>Extract fusion variants based on mutation patterns.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fusions <span class="ot">&lt;-</span> <span class="fu">extract_fusions</span>(lines, mutations)</span></code></pre></div>
+</div>
+<div id="step-7-search-for-pathogenicity-information" class="section level1">
+<h1>Step 7: Search for Pathogenicity Information</h1>
+<p>Query the NCBI ClinVar database to retrieve pathogenicity
+classifications for detected mutations.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>search_pathogenity <span class="ot">&lt;-</span> <span class="fu">search_ncbi_clinvar</span>(pathogenity, mutateGenes, codifications)</span></code></pre></div>
+</div>
+<div id="step-8-filter-pathogenic-mutations" class="section level1">
+<h1>Step 8: Filter Pathogenic Mutations</h1>
+<p>Extract only pathogenic mutations and their associated details.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>pathogenic_mutations <span class="ot">&lt;-</span> <span class="fu">filter_pathogenic_only</span>(pathogenity, mutateGenes)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>pathogenic_changes <span class="ot">&lt;-</span> <span class="fu">filter_pathogenic_only</span>(pathogenity, changes)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>pathogenic_frequencies <span class="ot">&lt;-</span> <span class="fu">filter_pathogenic_only</span>(pathogenity, frequencies)</span></code></pre></div>
+</div>
+<div id="step-9-classify-biopsies" class="section level1">
+<h1>Step 9: Classify Biopsies</h1>
+<p>Categorize the biopsy number based on the sample origin.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>biopsies_identifiers <span class="ot">&lt;-</span> <span class="fu">classify_biopsy</span>(NB_values)</span></code></pre></div>
+</div>
+<div id="step-10-extract-chip-identifier" class="section level1">
+<h1>Step 10: Extract Chip Identifier</h1>
+<p>Retrieve the chip ID used for sequencing from the file names.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>chips <span class="ot">&lt;-</span> <span class="fu">extract_chip_id</span>(files)</span></code></pre></div>
+<div id="additional-features" class="section level2">
+<h2>Additional Features</h2>
+<p>You can customize the mutations and diagnoses to process by uploading
+an Excel file that specifies the desired genes and the code associated
+with each diagnosis. A sample file is provided
+(inst/extdata/Diagnostico.xlsx and inst/extdata/Genes.xlsx) with the
+genes and diagnoses used for designing the R package and the Shiny
+application.</p>
+</div>
+<div id="shiny-app" class="section level2">
+<h2>Shiny App</h2>
+<p>For users who prefer a graphical user interface, ORscraper includes a
+Shiny app. This app allows you to interact with the data visually,
+upload clinical reports and save data tables on MongoDB compass local
+databases.</p>
+<p>Access the Shiny app repository: <a href="https://github.com/SamuelGonzalez0204/ORscrapper_ShinyApp" class="uri">https://github.com/SamuelGonzalez0204/ORscrapper_ShinyApp</a></p>
+</div>
+<div id="conclusion" class="section level2">
+<h2>Conclusion</h2>
+<p>The ORscraper package provides a set of tools that facilitate
+scraping medical information from clinical report files in PDF format.
+It allows users to customize the data to extract, the mutations to
+search for, and the diagnoses to work with, enriching all information
+with API searches in ClinVar.</p>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
