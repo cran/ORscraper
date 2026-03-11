@@ -1,9 +1,9 @@
-9e903e7e2a200ce13c458a12f6d606a8 *DESCRIPTION
+bd45d81f3f245873f0a5c6ce887f771c *DESCRIPTION
 1e7895f1f08bec11e0c3f7f9b4d65c47 *LICENSE
 134bef3f1ab8893e4923060f3d994c4f *NAMESPACE
 37cd44ee7309a6a6ecaadcda0be45f79 *NEWS.md
 24babe5a0d9f093c23020812e7029c2d *R/classify_biopsy.R
-ef54615a00d8326ff125bc665977ff89 *R/extract_chip_id.R
+368ba9926a1720089c38b4fdca710ca6 *R/extract_chip_id.R
 369ac1692b37c5f08c9e550d15af5941 *R/extract_fusions.R
 b449bebebc0bb69b5d1b4819f027c0d5 *R/extract_intermediate_values.R
 c4d49e17975ccca8979cc70e50907275 *R/extract_values_from_tables.R
@@ -12,12 +12,12 @@ a4657e09ef7983c13e3ca9a4e7482225 *R/filter_pathogenic_only.R
 a750d9bff6c7eee827dbff53673f30da *R/read_pdf_content.R
 8ee76f6551cec20c7da588c2bb9c9313 *R/read_pdf_files.R
 1c1de8d2759285d72ae50609865efc62 *R/search_ncbi_clinvar.R
-9f625024ea38d27886e21e32c417d093 *README.md
+e040e3ecd5edacb2a426926bb3564ad5 *README.md
 b83c34d07723108fd14af08157b14beb *build/vignette.rds
 13e71de464a74b7c75335b370466012a *inst/WORDLIST
 ed0fc2ea4908729fdec945e301652624 *inst/doc/ORscraper.R
 5cbeb2a5f29871850077cbb804e63590 *inst/doc/ORscraper.Rmd
-9e3779cb5b2d9874a25ac981df9ad563 *inst/doc/ORscraper.html
+5ff8a339f01117ab1deaa6469accb57c *inst/doc/ORscraper.html
 a481aa9155f13e216cac488ce3cd4291 *inst/extdata/100.1-example.pdf
 e17b017e1fe916abd9fbaddc67a2668e *inst/extdata/Diagnostico.xlsx
 e9b6b534881d7a7b6ef37877d652d9d6 *inst/extdata/Genes.xlsx
@@ -48,6 +48,6 @@ b40b60dc6b9b903c3f49407e188a467b *tests/testthat/test_extract_values_start_end.R
 2ed1794e43c78d221a7f3b9124f6392e *tests/testthat/test_narrow_text.R
 7fe79e0ed31a4d71f37e3f0ca193fb80 *tests/testthat/test_read_pdf_content.R
 aca9f7d24a1d327c1380aa194de1817e *tests/testthat/test_read_pdf_files.R
-79c84654fc62d79158487fb5e7bf9f2c *tests/testthat/test_search_ncbi_clinvar.R
+464da0b267f7be31e168996fe88828e1 *tests/testthat/test_search_ncbi_clinvar.R
 e4ef75c506731d1b01ed40e92c32f0f2 *tests/testthat/test_search_value.R
 5cbeb2a5f29871850077cbb804e63590 *vignettes/ORscraper.Rmd
